@@ -144,8 +144,8 @@ button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
 }
 .order-area { display: grid; justify-items: center; grid-gap: 12px; }
 .card-kanji {
-  width: min(100%, calc(var(--app-height) - 670px));
-  min-width: 260px;
+  width: calc(min(100%, calc(var(--app-height) - 670px)) - var(--shrink, 0px));
+  min-width: 120px;
   background: var(--paper);
   border: 6px solid var(--blue);
   border-radius: 20px;
@@ -175,6 +175,29 @@ dd { margin: 0; font-size: 34px; font-weight: bold; }
   .card-body { max-width: 1160px; grid-template-columns: auto minmax(300px, 1fr); grid-gap: 40px; }
   .card-kanji { width: min(calc(var(--app-height) - 220px), 48vw); }
 }
+
+/* はじめの画面と 声 */
+header { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; align-items: center; }
+.speak { width: 72px; padding: 10px; background: var(--paper); border-color: var(--blue); color: var(--blue); }
+.speak svg { display: block; width: 100%; }
+.speak .body { fill: currentColor; }
+.speak .wave { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.speak[aria-pressed="true"] { color: #fff; background: var(--red); border-color: var(--red); }
+.start {
+  position: fixed;
+  z-index: 2;
+  top: 0; right: 0; left: 0;
+  height: var(--app-height);
+  padding: 16px 24px;
+  display: grid;
+  grid-gap: 16px;
+  justify-items: center;
+  align-content: center;
+  background: var(--background);
+}
+.start img { width: min(420px, calc(100vw - 48px), calc(var(--app-height) - 230px)); height: auto; border-radius: 21%; }
+.start button { min-width: 280px; }
+.start .start-main { min-height: 88px; font-size: 38px; color: var(--ink); background: var(--yellow); }
 
 /* さがす画面・おうちのかたへ */
 .screen {
@@ -212,7 +235,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-gap: 12px; align-content: start; grid-auto-rows: max-content; overflow: auto; grid-row: 5; }
 .tile { padding: 8px; border: 4px solid var(--green); }
 .tile .kanji { height: 110px; }
-.tile-reading { display: block; font-size: 24px; }
+.tile-reading { display: block; font-size: 24px; white-space: normal; }
 
 .screen-body.about { max-width: 800px; -webkit-user-select: text; user-select: text; }
 .about h3 { margin: 28px 0 8px; font-size: 26px; }
@@ -274,7 +297,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   .kana-keys .key { min-height: 56px; }
 
   .card-body { grid-gap: 14px; }
-  .card-kanji { width: min(100%, calc(var(--app-height) - 560px)); }
+  .card-kanji { width: calc(min(100%, calc(var(--app-height) - 560px)) - var(--shrink, 0px)); }
   .info, .order-area, dl { grid-gap: 8px; }
   dl > div { padding: 6px 18px; }
   dd { font-size: 30px; }
@@ -313,7 +336,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   .tile-reading { font-size: 17px; }
 
   .card-body, .order-area, .info, dl { grid-gap: 6px; }
-  .card-kanji { min-width: 0; border-width: 4px; border-radius: 14px; }
+  .card-kanji { min-width: 110px; border-width: 4px; border-radius: 14px; }
   .order-count { font-size: 18px; line-height: 1.2; }
   .order-tools { grid-gap: 8px; }
   dl > div { padding: 4px 12px; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; border-radius: 12px; }
@@ -329,9 +352,17 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   .about pre { padding: 10px; font-size: 12px; }
 }
 
+@media (orientation: portrait) and (max-width: 560px), (orientation: landscape) and (max-height: 480px) {
+  .speak { width: 46px; padding: 6px; }
+  .start { padding: 8px 12px; grid-gap: 10px; }
+  .start img { width: min(300px, calc(100vw - 48px), calc(var(--app-height) - 150px)); }
+  .start button { min-width: 220px; }
+  .start .start-main { min-height: 60px; font-size: 28px; }
+}
+
 @media (orientation: portrait) and (max-width: 560px) {
   .app { --pad: min(calc(100vw - 24px), calc(var(--app-height) - 318px)); }
-  .card-kanji { width: min(100%, calc(var(--app-height) - 362px)); }
+  .card-kanji { width: calc(min(100%, calc(var(--app-height) - 362px)) - var(--shrink, 0px)); }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {

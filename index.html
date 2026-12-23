@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>かんじ じてん</title>
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
@@ -15,9 +15,14 @@
 <body>
 <main class="app">
   <header>
-    <h1>かいて さがす</h1>
-    <span class="beta">かくにんちゅう</span>
-    <p id="message" role="status">しかくの なかに かんじを かいてね</p>
+    <div>
+      <h1>かいて さがす</h1>
+      <span class="beta">かくにんちゅう</span>
+      <p id="message" role="status">しかくの なかに かんじを かいてね</p>
+    </div>
+    <button type="button" id="speak" class="speak" aria-label="こえで きく" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9v6h4l5 4.5v-15L7 9z"/><path class="wave" d="M15 9q2.5 3 0 6M17.5 6.5q5 5.5 0 11"/></svg>
+    </button>
   </header>
 
   <section class="writing">
@@ -40,6 +45,12 @@
     <button type="button" id="about-open">おうちのかたへ</button>
   </nav>
 </main>
+
+<div id="start" class="start" role="dialog" aria-modal="true" aria-label="かんじ じてん" hidden>
+  <img src="icons/icon-512.png" alt="漢字 1・2年生" width="512" height="512">
+  <button type="button" id="start-sound" class="start-main">はじめる</button>
+  <button type="button" id="start-silent">おとなしで はじめる</button>
+</div>
 
 <div id="browse" class="screen" role="dialog" aria-modal="true" aria-labelledby="browse-title" hidden>
   <div class="screen-body browse">

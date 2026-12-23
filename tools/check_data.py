@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""data/kanji.json のまちがいをさがす。使い方: python3 tools/check_data.py"""
+"""data/kanji.json のまちがいをさがす。
+
+使い方: python3 tools/check_data.py [ほかのデータファイル]
+"""
 import re
 import sys
 
@@ -32,7 +35,7 @@ def problems(kanji):
 
 
 def main():
-    items = kanjifile.load()["kanji"]
+    items = kanjifile.load(*sys.argv[1:2])["kanji"]
     errors = [f"{k.get('char')}: {p}" for k in items for p in problems(k)]
     chars = [k.get("char") for k in items]
     errors += [f"{c}: 2回入っている" for c in sorted(set(chars)) if chars.count(c) > 1]

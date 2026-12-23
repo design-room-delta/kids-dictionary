@@ -3,6 +3,7 @@ import { createStrokeOrder } from './stroke-order.js';
 import { createBrowse } from './browse.js';
 import { $, span, button, kanjiSvg } from './dom.js';
 import { toHiragana } from './kana.js';
+import { createVoice } from './voice.js';
 
 const pad = $('pad');
 const pen = pad.getContext('2d');
@@ -14,6 +15,12 @@ let current = null;
 let activePointer = null;
 let recognize = null;
 let openedFrom = null;
+
+const PICK_WAIT = 1800; // 書くのをやめてから 案内の声が 鳴るまでの時間
+let soundOn = false; // 「おとなし」では、じどうで 鳴らさない（ボタンを押せば 鳴る）
+let pickGuided = false;
+let pickTimer = 0;
+const voice = createVoice((playing) => $('speak').setAttribute('aria-pressed', String(playing)));
 
 function draw() {
   const size = pad.width;
@@ -50,6 +57,7 @@ function resize() {
     pad.height = size;
   }
   draw();
+  if (!$('card').hidden) fitCard();
 }
 
 function update() {
@@ -94,19 +102,36 @@ const strokeOrder = createStrokeOrder($('card-kanji'), ({ stroke, total, playing
 
 function openCard(kanji, from) {
   openedFrom = from;
+  // 漢字を えらべたので、もう 案内は いらない。
+  pickGuided = true;
+  voice.stop();
   $('card-on').replaceChildren(...kanji.on.map(onReading));
   if (kanji.onLater.length) {
     const later = span('later', '');
     later.append(...kanji.onLater.map(onReading), 'ちゅうがくせいで ならうよ');
     $('card-on').appendChild(later);
+  } else if (!kanji.on.length) {
+    $('card-on').appendChild(span('later', 'しょうがっこうで ならう おんよみは ないよ'));
   }
   $('card-kun').replaceChildren(...kanji.kun.map(kunReading));
+  if (!kanji.kun.length) {
+    $('card-kun').appendChild(span('later', 'しょうがっこうで ならう くんよみは ないよ'));
+  }
   $('card').hidden = false;
   $('card').scrollTop = 0;
   strokeOrder.show(kanji);
+  fitCard();
   // うごきを へらす設定の端末では、じどうで うごかさない。
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) strokeOrder.toggle();
   $('card-close').focus({ preventScroll: true });
+}
+
+/** 読みが多い字では、「もどる」が かくれないように、字の絵を 小さくする。 */
+function fitCard() {
+  const card = $('card');
+  card.style.setProperty('--shrink', '0px');
+  const over = card.scrollHeight - card.clientHeight;
+  if (over > 0) card.style.setProperty('--shrink', `${over}px`);
 }
 
 function closeCard() {
@@ -140,6 +165,7 @@ pad.addEventListener('pointerdown', (event) => {
     // つかまえられなくても、書く場所の中では そのまま書ける。
   }
   current = [position(event)];
+  clearTimeout(pickTimer);
 });
 
 pad.addEventListener('pointermove', (event) => {
@@ -156,6 +182,19 @@ function finish(event) {
   current = null;
   activePointer = null;
   update();
+  guideToPick();
+}
+
+/** はじめて書いたとき、手が止まってから「さがしている漢字をおしてね」と 1回だけ いう。 */
+function guideToPick() {
+  if (!soundOn || pickGuided || strokes.length === 0) return;
+  clearTimeout(pickTimer);
+  pickTimer = setTimeout(() => {
+    const busy = strokes.length === 0 || !$('card').hidden || !$('browse').hidden || !$('about').hidden;
+    if (busy || pickGuided) return;
+    pickGuided = true;
+    voice.play('pick');
+  }, PICK_WAIT);
 }
 pad.addEventListener('pointerup', finish);
 pad.addEventListener('pointercancel', finish);
@@ -176,6 +215,18 @@ $('card').addEventListener('click', (event) => {
   if (event.target === $('card')) closeCard();
 });
 
+$('speak').addEventListener('click', () => {
+  if (voice.isPlaying()) voice.stop();
+  else voice.play(strokes.length ? 'pick' : 'start');
+});
+function begin(withSound) {
+  soundOn = withSound;
+  $('start').hidden = true;
+  if (withSound) voice.play('start');
+}
+$('start-sound').addEventListener('click', () => begin(true));
+$('start-silent').addEventListener('click', () => begin(false));
+
 function closeBrowse() {
   $('browse').hidden = true;
 }
@@ -190,7 +241,7 @@ $('about-open').addEventListener('click', () => {
   $('about-close').focus({ preventScroll: true });
 });
 window.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || !$('start').hidden) return;
   if (!$('card').hidden) closeCard();
   else if (!$('browse').hidden) closeBrowse();
   else closeAbout();
@@ -217,6 +268,17 @@ fetch('data/kanji.json')
     console.error(error);
     $('message').textContent = 'よみこめませんでした。もういちど ひらいてね';
   });
+
+// 声が 読みこめたときだけ「はじめる」の画面と スピーカーのボタンを 出す。
+voice
+  .load()
+  .then(() => {
+    $('speak').hidden = false;
+    if (strokes.length || current) return;
+    $('start').hidden = false;
+    $('start-sound').focus({ preventScroll: true });
+  })
+  .catch(console.error);
 
 fetch('licenses/font-ofl.txt')
   .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.status))))

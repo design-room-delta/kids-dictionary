@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PATTERNS = ["index.html", "css/*.css", "js/*.js", "data/*.json", "fonts/*.woff2", "licenses/*.txt", "icons/icon-*.png", "manifest.webmanifest"]
+PATTERNS = ["index.html", "css/*.css", "js/*.js", "data/*.json", "fonts/*.woff2", "licenses/*.txt", "icons/icon-*.png", "manifest.webmanifest", "audio/*.m4a"]
 
 
 def main():
