@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow">
+<title>かんじ じてん</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>かいて さがす</h1>
+    <span class="beta">かくにんちゅう</span>
+    <p id="message" role="status">しかくの なかに かんじを かいてね</p>
+  </header>
+
+  <section class="writing">
+    <canvas id="pad" aria-label="かんじを かく ところ"></canvas>
+    <div class="tools">
+      <button type="button" id="undo" disabled>1かく もどす</button>
+      <button type="button" id="clear" disabled>ぜんぶ けす</button>
+    </div>
+  </section>
+
+  <section class="results" aria-label="にている かんじ">
+    <div id="candidates"></div>
+    <p class="note">いまは <span id="count"></span>じだけ さがせるよ<span id="hint" hidden>ないときは、まだ はいっていない かんじかも</span></p>
+  </section>
+
+  <nav class="others" aria-label="ほかの さがしかた">
+    <button type="button" data-browse="reading" disabled>よみ</button>
+    <button type="button" data-browse="strokes" disabled>かくすう</button>
+    <button type="button" data-browse="grade" disabled>がくねん</button>
+    <button type="button" id="about-open">おうちのかたへ</button>
+  </nav>
+</main>
+
+<div id="browse" class="screen" role="dialog" aria-modal="true" aria-labelledby="browse-title" hidden>
+  <div class="screen-body">
+    <div class="screen-head">
+      <h2 id="browse-title"></h2>
+      <button type="button" id="browse-close" class="close">もどる</button>
+    </div>
+    <div id="typed" class="typed">
+      <span id="typed-text" class="typed-text"></span>
+      <button type="button" id="typed-back">1もじ けす</button>
+    </div>
+    <div id="browse-keys"></div>
+    <p id="browse-message" role="status"></p>
+    <div id="browse-results" class="tiles"></div>
+  </div>
+</div>
+
+<div id="about" class="screen" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+  <div class="screen-body about">
+    <div class="screen-head">
+      <h2 id="about-title">おうちの方へ</h2>
+      <button type="button" id="about-close" class="close">もどる</button>
+    </div>
+    <h3>プライバシー</h3>
+    <p>このアプリは、名前やメールアドレスなどの個人情報を集めません。広告も、利用状況の解析もありません。書いた線は漢字をさがすためだけに端末の中で使い、保存も送信もしません。</p>
+    <p>ベータ版は GitHub Pages で公開しています。ページを開いたときの接続の記録（IPアドレスなど）が、GitHub に残ることがあります。</p>
+    <h3>漢字の読みについて</h3>
+    <p>文部科学省「音訓の小・中・高等学校段階別割り振り表」（平成29年3月）をもとに、小学校で習う読みをのせています。</p>
+    <h3>使っている素材</h3>
+    <h4>書き順の線データ：KanjiVG</h4>
+    <p>© Ulrich Apel<br>配布元：https://kanjivg.tagaini.net<br>ライセンス：クリエイティブ・コモンズ 表示-継承 3.0（CC BY-SA 3.0）<br>https://creativecommons.org/licenses/by-sa/3.0/<br>変更点：線の形だけを取り出しました。取り出したデータも同じライセンスで公開しています。</p>
+    <h4>文字：Zen Maru Gothic</h4>
+    <p>ライセンス：SIL Open Font License 1.1<br>変更点：使う文字だけを抜き出しました。</p>
+    <pre id="font-license"></pre>
+  </div>
+</div>
+
+<div id="card" class="card" role="dialog" aria-modal="true" aria-label="かんじの よみかたと かきじゅん" hidden>
+  <div class="card-body">
+    <section class="order-area">
+      <div id="card-kanji" class="card-kanji"></div>
+      <p id="order-count" class="order-count"></p>
+      <div class="order-tools">
+        <button type="button" id="order-back">まえ</button>
+        <button type="button" id="order-toggle">とめる</button>
+        <button type="button" id="order-next">つぎ</button>
+      </div>
+    </section>
+    <section class="info">
+      <dl>
+        <div class="on"><dt>おんよみ</dt><dd id="card-on"></dd></div>
+        <div class="kun"><dt>くんよみ</dt><dd id="card-kun"></dd></div>
+        <div class="strokes"><dt>かくすう</dt><dd id="card-strokes"></dd></div>
+      </dl>
+      <button type="button" id="card-close">もどる</button>
+    </section>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
