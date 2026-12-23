@@ -1,11 +1,16 @@
 // オフラインで つかうための プログラム。
 // VERSION と FILES は tools/build_sw.py が 書きかえる。手で なおさない。
-const VERSION = '0e317a9c0b76';
+const VERSION = '1507f7f5b060';
 const FILES = [
   "./",
   "css/style.css",
   "data/kanji.json",
   "fonts/zen-maru-gothic.woff2",
+  "icons/icon-192.png",
+  "icons/icon-48.png",
+  "icons/icon-512.png",
+  "icons/icon-apple-180.png",
+  "icons/icon-maskable-512.png",
   "index.html",
   "js/app.js",
   "js/browse.js",
@@ -14,6 +19,7 @@ const FILES = [
   "js/recognizer.js",
   "js/stroke-order.js",
   "licenses/font-ofl.txt",
+  "manifest.webmanifest",
 ];
 
 // GitHub Pages では ほかのページと 保存場所を 共有するので、自分の名前が つくものだけ あつかう。
