@@ -117,13 +117,8 @@ button:disabled, #undo:disabled, #clear:disabled, #typed-back:disabled, #browse-
 button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
 
 #candidates { display: grid; grid-template-columns: repeat(6, 1fr); grid-gap: 12px; min-height: 104px; }
-.candidate { padding: 4px; min-height: 0; height: 104px; }
-.candidate:nth-child(1) { --face: #ffe3dd; --edge: #ee7466; }
-.candidate:nth-child(2) { --face: #ffedc9; --edge: #eba02f; }
-.candidate:nth-child(3) { --face: #d9f5dc; --edge: #55b56b; }
-.candidate:nth-child(4) { --face: #dbedff; --edge: #5aa5e6; }
-.candidate:nth-child(5) { --face: #ece0ff; --edge: #a27bdc; }
-.candidate:nth-child(6) { --face: #ffe0ed; --edge: #e874a5; }
+/* 漢字の形を 見くらべやすいように、色は つけない（さがす画面の .tile と おなじ見た目） */
+.candidate { --edge: #6db7ea; padding: 4px; min-height: 0; height: 104px; }
 #candidates { margin-bottom: var(--depth); }
 
 .kanji { display: block; width: 100%; height: 100%; }
@@ -263,7 +258,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
 .key[aria-pressed="true"] { --face: var(--blue); --edge: #115089; color: #fff; }
 #browse-message { margin: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-gap: 12px; align-content: start; grid-auto-rows: max-content; overflow: auto; grid-row: 5; padding: 2px 4px 16px; }
-.tile { --edge: #6cc07f; padding: 8px; }
+.tile { --edge: #6db7ea; padding: 8px; }
 .tile .kanji { height: 110px; }
 .tile-reading { display: block; font-size: 24px; white-space: normal; }
 
