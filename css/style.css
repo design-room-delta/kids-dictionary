@@ -279,3 +279,73 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   dl > div { padding: 6px 18px; }
   dd { font-size: 30px; }
 }
+
+/* スマホ（たて・よこ 共通） */
+@media (orientation: portrait) and (max-width: 560px), (orientation: landscape) and (max-height: 480px) {
+  .app { padding: 8px 12px; grid-gap: 8px 16px; }
+  .screen, .card { padding: 8px 12px; }
+  h1, h2 { padding: 3px 14px; font-size: 21px; white-space: nowrap; }
+  h1 { margin: 0; }
+  .beta { margin-left: 4px; padding: 2px 10px; font-size: 13px; }
+  p { margin-top: 2px; font-size: 16px; }
+  .note { margin: 0; font-size: 14px; }
+  button, .others button { min-height: 44px; padding: 2px 6px; font-size: 18px; border-width: 2px; border-radius: 12px; }
+  .others { grid-template-columns: repeat(3, 1fr) auto; grid-gap: 6px; }
+  .others button { font-size: 16px; }
+  #about-open { grid-column: auto; font-size: 12px; padding: 2px; }
+
+  #pad { min-width: 0; min-height: 0; border-width: 4px; border-radius: 14px; }
+  .writing { grid-gap: 8px; }
+  .tools { grid-gap: 8px; }
+  #candidates { grid-template-columns: repeat(6, 1fr); grid-gap: 6px; min-height: 58px; }
+  .candidate { min-height: 0; height: 58px; padding: 2px; border-width: 3px; }
+
+  .screen-body { grid-gap: 8px; }
+  .close { min-width: 88px; }
+  .typed { grid-gap: 8px; }
+  .typed-text { padding: 2px 12px; font-size: 24px; border-width: 3px; border-radius: 12px; }
+  .kana-keys { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-gap: 4px; }
+  .kana-keys .key { min-height: 0; height: 44px; padding: 0; font-size: 20px; border-radius: 8px; }
+  .choice-keys { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-gap: 8px; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-gap: 8px; }
+  .tile { padding: 4px; border-width: 3px; }
+  .tile .kanji { height: 64px; }
+  .tile-reading { font-size: 17px; }
+
+  .card-body, .order-area, .info, dl { grid-gap: 6px; }
+  .card-kanji { min-width: 0; border-width: 4px; border-radius: 14px; }
+  .order-count { font-size: 18px; line-height: 1.2; }
+  .order-tools { grid-gap: 8px; }
+  dl > div { padding: 4px 12px; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; border-radius: 12px; }
+  dt { font-size: 14px; }
+  dd { font-size: 22px; }
+  .reading { margin-right: 12px; }
+  .hiragana { font-size: 17px; }
+  .later { font-size: 14px; }
+
+  .about h3 { margin-top: 18px; font-size: 20px; }
+  .about h4 { font-size: 17px; }
+  .about p { font-size: 15px; }
+  .about pre { padding: 10px; font-size: 12px; }
+}
+
+@media (orientation: portrait) and (max-width: 560px) {
+  .app { --pad: min(calc(100vw - 24px), calc(var(--app-height) - 318px)); }
+  .card-kanji { width: min(100%, calc(var(--app-height) - 362px)); }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .app { --pad: min(calc(var(--app-height) - 70px), 45vw); grid-template-columns: auto minmax(0, 560px); }
+  .card-body { grid-column-gap: 16px; }
+  .card-kanji { width: min(calc(var(--app-height) - 102px), 45vw); }
+  .browse { grid-column-gap: 12px; }
+  #browse-keys { padding: 2px; }
+  .kana-keys .key { height: calc((var(--app-height) - 142px) / 5); }
+}
+
+/* とても せまいスマホ */
+@media (orientation: portrait) and (max-width: 350px) {
+  .others { grid-gap: 4px; }
+  .others button { padding: 2px; font-size: 14px; }
+  #about-open { font-size: 11px; }
+}
