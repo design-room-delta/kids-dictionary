@@ -42,6 +42,8 @@ function draw() {
 }
 
 function resize() {
+  // 100vh だと、ブラウザによっては タブや アドレス欄の下に かくれる分も 入ってしまう。
+  document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
   const size = Math.round(pad.clientWidth * (window.devicePixelRatio || 1));
   if (size && size !== pad.width) {
     pad.width = size;
@@ -184,7 +186,7 @@ $('browse-close').addEventListener('click', closeBrowse);
 $('about-close').addEventListener('click', closeAbout);
 $('about-open').addEventListener('click', () => {
   $('about').hidden = false;
-  $('about').scrollTop = 0;
+  $('about').querySelector('.scroll').scrollTop = 0;
   $('about-close').focus({ preventScroll: true });
 });
 window.addEventListener('keydown', (event) => {

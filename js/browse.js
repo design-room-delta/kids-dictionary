@@ -12,6 +12,7 @@ export function createBrowse(kanjiList, openCard) {
 
   function showResults(items, message) {
     $('browse-message').textContent = message;
+    $('browse-results').scrollTop = 0;
     $('browse-results').replaceChildren(
       ...items.map(({ kanji, readings = [] }) => {
         const tile = button('tile', '', () => openCard(kanji, tile));
@@ -79,7 +80,6 @@ export function createBrowse(kanjiList, openCard) {
   return function open(mode) {
     $('browse-title').textContent = TITLES[mode];
     $('browse').hidden = false;
-    $('browse').scrollTop = 0;
     if (mode === 'reading') {
       typed = '';
       showReading();

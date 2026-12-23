@@ -1,6 +1,6 @@
 // オフラインで つかうための プログラム。
 // VERSION と FILES は tools/build_sw.py が 書きかえる。手で なおさない。
-const VERSION = '0b6cbcc2bb7f';
+const VERSION = '0e317a9c0b76';
 const FILES = [
   "./",
   "css/style.css",
