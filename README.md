@@ -4,6 +4,7 @@
 読み・画数・学年でもさがせて、書き順アニメーションも見られます。いまは1年生の21字だけ入っています。
 
 - 広告、ログイン、解析はありません。書いた線は保存も送信もしません。
+- 案内の声：VOICEVOX:ずんだもん
 - 素材の出典は [LICENSES.md](LICENSES.md) にあります。
 
 ## 動かす（macOS）
@@ -23,6 +24,8 @@ python3 tools/build_sw.py
 ```
 
 画面の文字を増やしたときは、先に `tools/build_font.py` でフォントを作り直します（使い方はファイルの先頭）。
+
+案内の声を変えるときは、`audio/start.wav` と `audio/pick.wav` を置いて `tools/build_audio.sh` を動かします（wav は Git に入りません）。
 
 ## テスト
 
