@@ -26,26 +26,29 @@ export function createBrowse(kanjiList, openCard) {
     );
   }
 
-  function showReading() {
-    const usable = nextKana(kanjiList, typed);
+  function makeKanaKeys() {
     const keys = $('browse-keys');
     keys.className = 'kana-keys';
     keys.replaceChildren();
     for (let row = 0; row < 5; row++) {
       for (const column of KANA_COLUMNS) {
         const kana = column[row];
-        if (kana === '　') {
-          keys.appendChild(span('', ''));
-          continue;
-        }
-        const key = button('key', kana, () => {
-          typed += kana;
-          showReading();
-        });
-        key.disabled = !usable.has(kana);
-        keys.appendChild(key);
+        keys.appendChild(
+          kana === '　'
+            ? span('', '')
+            : button('key', kana, () => {
+                typed += kana;
+                showReading();
+              }),
+        );
       }
     }
+  }
+
+  // ボタンは 作り直さない。作り直すと、はなしたときの うごきが 見えなくなる。
+  function showReading() {
+    const usable = nextKana(kanjiList, typed);
+    for (const key of $('browse-keys').querySelectorAll('.key')) key.disabled = !usable.has(key.textContent);
     $('typed').hidden = false;
     $('typed-text').textContent = typed || '　';
     $('typed-back').disabled = !typed;
@@ -82,6 +85,7 @@ export function createBrowse(kanjiList, openCard) {
     $('browse').hidden = false;
     if (mode === 'reading') {
       typed = '';
+      makeKanaKeys();
       showReading();
     } else if (mode === 'strokes') {
       const most = Math.max(...kanjiList.map((kanji) => kanji.strokes));
