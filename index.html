@@ -46,7 +46,7 @@
   </nav>
 </main>
 
-<div id="start" class="start" role="dialog" aria-modal="true" aria-label="かんじ じてん" hidden>
+<div id="start" class="start" tabindex="-1" role="dialog" aria-modal="true" aria-label="かんじ じてん" hidden>
   <img src="icons/icon-512.png" alt="漢字 1・2年生" width="512" height="512">
   <button type="button" id="start-sound" class="start-main">はじめる</button>
   <button type="button" id="start-silent">おとなしで はじめる</button>
@@ -100,9 +100,13 @@
       <div id="card-kanji" class="card-kanji"></div>
       <p id="order-count" class="order-count"></p>
       <div class="order-tools">
-        <button type="button" id="order-back">まえ</button>
-        <button type="button" id="order-toggle">とめる</button>
-        <button type="button" id="order-next">つぎ</button>
+        <button type="button" id="order-back" aria-label="まえ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5.5v13L9.5 12z"/></svg></button>
+        <button type="button" id="order-toggle" aria-label="とめる" data-icon="pause">
+            <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12" stroke-width="5"/></svg>
+            <svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke-width="3" d="M5.2 13.5A7 7 0 1 0 8 6.3"/><path d="M10.5 2.5v7L5 6.8z"/></svg>
+          </button>
+        <button type="button" id="order-next" aria-label="つぎ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5.5v13l8.5-6.5z"/></svg></button>
       </div>
     </section>
     <section class="info">

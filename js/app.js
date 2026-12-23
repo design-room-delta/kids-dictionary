@@ -4,6 +4,7 @@ import { createBrowse } from './browse.js';
 import { $, span, button, kanjiSvg } from './dom.js';
 import { toHiragana } from './kana.js';
 import { createVoice } from './voice.js';
+import { playSound } from './sound.js';
 
 const pad = $('pad');
 const pen = pad.getContext('2d');
@@ -17,7 +18,7 @@ let recognize = null;
 let openedFrom = null;
 
 const PICK_WAIT = 1800; // 書くのをやめてから 案内の声が 鳴るまでの時間
-let soundOn = false; // 「おとなし」では、じどうで 鳴らさない（ボタンを押せば 鳴る）
+let soundOn = false; // 「おとなし」では、効果音も じどうの声も 鳴らさない（スピーカーを押せば 声は鳴る）
 let pickGuided = false;
 let pickTimer = 0;
 const voice = createVoice((playing) => $('speak').setAttribute('aria-pressed', String(playing)));
@@ -94,7 +95,9 @@ function kunReading(reading) {
 
 const strokeOrder = createStrokeOrder($('card-kanji'), ({ stroke, total, playing, finished }) => {
   $('order-count').textContent = stroke > 0 ? `${stroke}かくめ` : 'かきじゅん';
-  $('order-toggle').textContent = playing ? 'とめる' : finished ? 'もういちど' : 'うごかす';
+  const [icon, label] = playing ? ['pause', 'とめる'] : finished ? ['again', 'もういちど'] : ['play', 'うごかす'];
+  $('order-toggle').dataset.icon = icon;
+  $('order-toggle').setAttribute('aria-label', label);
   $('order-back').disabled = stroke === 0;
   $('order-next').disabled = finished;
   $('card-strokes').textContent = `${total}かく`;
@@ -227,6 +230,15 @@ function begin(withSound) {
 $('start-sound').addEventListener('click', () => begin(true));
 $('start-silent').addEventListener('click', () => begin(false));
 
+// どのボタンも、ここで まとめて 効果音を 鳴らす。スピーカーは 声が出るので 鳴らさない。
+document.addEventListener('click', (event) => {
+  const pressed = event.target.closest('button');
+  if (!soundOn || !pressed || pressed.id === 'speak') return;
+  if (pressed.matches('.candidate, .tile, .start-main')) playSound('pick');
+  else if (pressed.matches('.close, #card-close, #undo, #clear, #typed-back, #order-back')) playSound('back');
+  else playSound('pop');
+});
+
 function closeBrowse() {
   $('browse').hidden = true;
 }
@@ -276,7 +288,8 @@ voice
     $('speak').hidden = false;
     if (strokes.length || current) return;
     $('start').hidden = false;
-    $('start-sound').focus({ preventScroll: true });
+    // ボタンに あわせると、押す前から 枠線が 出てしまうので、画面そのものに あわせる。
+    $('start').focus({ preventScroll: true });
   })
   .catch(console.error);
 

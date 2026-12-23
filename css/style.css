@@ -186,6 +186,10 @@ button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
 .order-count { margin: 0; font-size: 30px; font-weight: bold; color: var(--red); }
 .order-tools { margin-bottom: var(--depth); display: grid; grid-template-columns: 1fr 1.4fr 1fr; grid-gap: 12px; width: 100%; max-width: 560px; }
 
+.order-tools svg { display: block; height: 44px; margin: 0 auto; fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#order-toggle svg { display: none; }
+#order-toggle[data-icon="play"] .play, #order-toggle[data-icon="pause"] .pause, #order-toggle[data-icon="again"] .again { display: block; }
+
 .info { display: grid; grid-gap: 16px; align-content: center; }
 dl { margin: 0; display: grid; grid-gap: 12px; }
 dl > div { padding: 12px 20px; border-radius: 18px; }
@@ -223,6 +227,7 @@ header { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; align-it
   align-content: center;
   background: var(--background);
 }
+.start:focus { outline: none; }
 .start img { width: min(420px, calc(100vw - 48px), calc(var(--app-height) - 230px)); height: auto; border-radius: 21%; }
 .start button { min-width: 280px; }
 .start .start-main { min-height: 88px; font-size: 38px; }
@@ -365,6 +370,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   .card-kanji { min-width: 110px; border-width: 4px; border-radius: 14px; }
   .order-count { font-size: 18px; line-height: 1.2; }
   .order-tools { grid-gap: 8px; }
+  .order-tools svg { height: 32px; }
   dl > div { padding: 4px 12px; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; border-radius: 12px; }
   dt { font-size: 14px; }
   dd { font-size: 22px; }
