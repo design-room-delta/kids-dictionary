@@ -8,7 +8,12 @@ const REVERSED_COST = 0.02; // 線の向きが 逆のときの 減点（小さ�
 const STROKE_WEIGHT = 0.5;
 const CLOUD_WEIGHT = 1;
 
-const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// Math.hypot は おそいので つかわない。
+const distance = (a, b) => {
+  const x = a[0] - b[0];
+  const y = a[1] - b[1];
+  return Math.sqrt(x * x + y * y);
+};
 
 /** SVG の path（M/C/S と その小文字だけ）を 点の列に する。 */
 export function pathToPoints(d, stepsPerCurve = 12) {
@@ -202,23 +207,31 @@ function strokesScore(a, b) {
   return bestAssignment(cost) / n;
 }
 
-function oneWayCloud(from, to) {
+/** 点の集まりどうしの ちがい。合計が limit を こえると わかったら、とちゅうで やめて Infinity を かえす。 */
+function oneWayCloud(from, to, limit) {
+  const stopAt = limit * from.length;
   let total = 0;
-  for (const [x, y, dx, dy] of from) {
+  for (let i = 0; i < from.length; i++) {
+    const [x, y, dx, dy] = from[i];
     let best = Infinity;
-    for (const [x2, y2, dx2, dy2] of to) {
-      const value = Math.hypot(x - x2, y - y2) + 0.12 * (1 - Math.abs(dx * dx2 + dy * dy2));
+    for (let j = 0; j < to.length; j++) {
+      const point = to[j];
+      const moveX = x - point[0];
+      const moveY = y - point[1];
+      const value =
+        Math.sqrt(moveX * moveX + moveY * moveY) + 0.12 * (1 - Math.abs(dx * point[2] + dy * point[3]));
       if (value < best) best = value;
     }
     total += best;
+    if (total > stopAt) return Infinity;
   }
   return total / from.length;
 }
 
-/** 小さいほど にている。 */
-export function compare(a, b) {
-  const cloud = (oneWayCloud(a.cloud, b.cloud) + oneWayCloud(b.cloud, a.cloud)) / 2;
-  return STROKE_WEIGHT * strokesScore(a.strokes, b.strokes) + CLOUD_WEIGHT * cloud;
+function cloudScore(a, b, limit) {
+  const there = oneWayCloud(a, b, limit * 2);
+  if (there === Infinity) return Infinity;
+  return (there + oneWayCloud(b, a, limit * 2 - there)) / 2;
 }
 
 /** kanjiList: [{ char, paths }]。かえり値の関数に 線の列 [[[x, y], ...], ...] を わたす。 */
@@ -231,9 +244,24 @@ export function createRecognizer(kanjiList) {
     const drawn = strokes.filter((stroke) => stroke.length > 1);
     if (drawn.length === 0) return [];
     const shape = prepare(drawn);
-    return templates
-      .map(({ kanji, shape: template }) => ({ kanji, score: compare(shape, template) }))
-      .sort((a, b) => a.score - b.score)
-      .slice(0, limit);
+    // 線の組み合わせで にている順に しらべ、もう limit 番目までに 入れない字は 計算を はぶく。
+    const waiting = templates
+      .map(({ kanji, shape: template }) => ({
+        kanji,
+        cloud: template.cloud,
+        score: STROKE_WEIGHT * strokesScore(shape.strokes, template.strokes),
+      }))
+      .sort((a, b) => a.score - b.score);
+    const found = [];
+    for (const { kanji, cloud, score } of waiting) {
+      const worst = found.length < limit ? Infinity : found[limit - 1].score;
+      if (score >= worst) break;
+      const total = score + CLOUD_WEIGHT * cloudScore(shape.cloud, cloud, (worst - score) / CLOUD_WEIGHT);
+      if (total >= worst) continue;
+      found.push({ kanji, score: total });
+      found.sort((a, b) => a.score - b.score);
+      if (found.length > limit) found.pop();
+    }
+    return found;
   };
 }
