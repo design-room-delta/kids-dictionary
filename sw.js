@@ -1,6 +1,6 @@
 // オフラインで つかうための プログラム。
 // VERSION と FILES は tools/build_sw.py が 書きかえる。手で なおさない。
-const VERSION = 'fd17741ab2a7';
+const VERSION = '3da9680c0f03';
 const FILES = [
   "./",
   "audio/pick.m4a",
