@@ -5,6 +5,7 @@ import { $, span, button, kanjiSvg } from './dom.js';
 import { toHiragana } from './kana.js';
 import { createVoice } from './voice.js';
 import { playSound } from './sound.js';
+import { keepSteady } from './steady.js';
 
 const pad = $('pad');
 const pen = pad.getContext('2d');
@@ -265,6 +266,7 @@ window.addEventListener('keydown', (event) => {
 });
 window.addEventListener('resize', resize);
 
+keepSteady(pad);
 resize();
 fetch('data/kanji.json')
   .then((response) => {

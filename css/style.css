@@ -29,13 +29,17 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; margin: 0; }
-body { -webkit-user-select: none; user-select: none; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+/* ページ全体は うごかさない（指の動きの とめかたは js/steady.js） */
+body { position: fixed; top: 0; right: 0; left: 0; -webkit-user-select: none; user-select: none; }
 
 /* たて長：上から 見出し・書く場所・候補 */
 .app {
   --pad: min(720px, calc(100vw - 48px), calc(var(--app-height) - 586px));
-  min-height: var(--app-height);
+  position: fixed;
+  top: 0; right: 0; left: 0;
+  height: var(--app-height);
+  overflow: auto; /* とても小さい画面で 入りきらないときだけ うごく */
   padding: 16px 24px;
   display: grid;
   grid-gap: 16px;
@@ -124,6 +128,8 @@ button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
 .kanji path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 
 #hint { display: block; color: var(--ink); }
+/* 書きはじめに 文が ふえて 書く場所が ずれないよう、かくれていても 場所は とっておく */
+#hint[hidden] { display: block !important; visibility: hidden; }
 
 .others { display: grid; grid-template-columns: repeat(3, 1fr) auto; grid-gap: 12px; }
 .others button { min-height: 64px; padding: 4px 12px; font-size: 24px; }
@@ -156,7 +162,7 @@ button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
   height: var(--app-height);
   padding: 16px 24px;
   display: flex;
-  overflow: auto;
+  overflow: auto; overscroll-behavior: contain;
   background: var(--background);
 }
 .card-body {
@@ -256,7 +262,7 @@ header { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; align-it
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto auto minmax(0, 1fr);
 }
-.about .scroll { grid-row: 2 / 6; overflow: auto; }
+.about .scroll { grid-row: 2 / 6; overflow: auto; overscroll-behavior: contain; }
 .screen-head { display: flex; align-items: center; justify-content: space-between; }
 h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); border-radius: 999px; }
 .close { min-width: 140px; }
@@ -268,7 +274,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
 .key { --face: #ffe48a; --edge: #d9ab2b; }
 .key[aria-pressed="true"] { --face: var(--blue); --edge: #115089; color: #fff; }
 #browse-message { margin: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-gap: 12px; align-content: start; grid-auto-rows: max-content; overflow: auto; grid-row: 5; padding: 2px 4px 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-gap: 12px; align-content: start; grid-auto-rows: max-content; overflow: auto; overscroll-behavior: contain; grid-row: 5; padding: 2px 4px 16px; }
 .tile { --edge: #6db7ea; padding: 8px; }
 .tile .kanji { height: 110px; }
 .tile-reading { display: block; font-size: 24px; white-space: normal; }
@@ -288,7 +294,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
   }
   .browse .screen-head { grid-column: 1 / 3; }
   .browse .typed { grid-column: 1; grid-row: 2; }
-  #browse-keys { grid-column: 1; grid-row: 3; align-content: start; overflow: auto; padding: 4px 4px 12px; }
+  #browse-keys { grid-column: 1; grid-row: 3; align-content: start; overflow: auto; overscroll-behavior: contain; padding: 4px 4px 12px; }
   #browse-keys.choice-keys { grid-row: 2 / 4; }
   #browse-message { grid-column: 2; grid-row: 2; align-self: center; }
   .tiles { grid-column: 2; grid-row: 3; }
