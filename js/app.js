@@ -102,7 +102,7 @@ const strokeOrder = createStrokeOrder($('card-kanji'), ({ stroke, total, playing
   $('order-back').disabled = stroke === 0;
   $('order-next').disabled = finished;
   $('card-strokes').textContent = `${total}かく`;
-});
+}, (name) => soundOn && playSound(name));
 
 function openCard(kanji, from) {
   openedFrom = from;
@@ -126,7 +126,7 @@ function openCard(kanji, from) {
   strokeOrder.show(kanji);
   fitCard();
   // うごきを へらす設定の端末では、じどうで うごかさない。
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) strokeOrder.toggle();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) strokeOrder.play();
   $('card-close').focus({ preventScroll: true });
 }
 

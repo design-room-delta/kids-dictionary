@@ -4,6 +4,7 @@ const NAMESPACE = 'http://www.w3.org/2000/svg';
 const SPEED = 0.06; // 1ミリ秒に すすむ長さ（字は 109 四方）
 const MIN_TIME = 600; // みじかい線も 見えるように、1画に かける さいていの時間
 const PAUSE_TIME = 450; // 画と画の あいだ
+const FIRST_WAIT = 400; // カードを ひらいた音が おわってから、1画目を はじめる
 
 function element(name, attributes) {
   const node = document.createElementNS(NAMESPACE, name);
@@ -11,14 +12,18 @@ function element(name, attributes) {
   return node;
 }
 
-/** onChange({ stroke, total, playing, finished }) は 表示が かわるたびに よばれる。 */
-export function createStrokeOrder(container, onChange) {
+/**
+ * onChange({ stroke, total, playing, finished }) は 表示が かわるたびに よばれる。
+ * onSound(name) は、画の 書きはじめ（'pop'）と、さいごまで 書けたとき（'finish'）に よばれる。
+ */
+export function createStrokeOrder(container, onChange, onSound) {
   let lines = [];
   let dot = null;
   let done = 0; // 書きおわった画の数
   let progress = 0; // いま書いている画の すすみ（0〜1）
   let rest = 0; // つぎの画までの のこり時間
   let playing = false;
+  let sounded = false; // いまの画の 書きはじめの音を 鳴らしたか
   let onlyOne = false; // 「つぎ」で 1画だけ うごかすとき
   let frame = 0;
   let lastTime = 0;
@@ -49,22 +54,27 @@ export function createStrokeOrder(container, onChange) {
       rest -= elapsed;
     } else {
       const { length } = lines[done];
+      if (!sounded) onSound('pop');
+      sounded = true;
       progress = Math.min(1, progress + elapsed / Math.max(MIN_TIME, length / SPEED));
       if (progress === 1) {
         done++;
         progress = 0;
+        sounded = false;
         rest = PAUSE_TIME;
         if (onlyOne || done === lines.length) playing = false;
+        if (done === lines.length) onSound('finish');
       }
     }
     render();
     if (playing) frame = requestAnimationFrame(tick);
   }
 
-  function start(single) {
+  function start(single, wait = 0) {
     onlyOne = single;
     playing = true;
-    rest = 0;
+    rest = wait;
+    sounded = wait === 0; // ボタンで うごかしたときは、ボタンの音が 1画目の音になる
     lastTime = 0;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(tick);
@@ -95,6 +105,10 @@ export function createStrokeOrder(container, onChange) {
       playing = false;
       onlyOne = false;
       render();
+    },
+    /** カードを ひらいたとき、じどうで うごかす。 */
+    play() {
+      start(false, FIRST_WAIT);
     },
     /** うごいていれば とめる。とまっていれば うごかす（おわっていれば さいしょから）。 */
     toggle() {
