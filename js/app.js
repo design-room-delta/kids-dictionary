@@ -22,6 +22,7 @@ let soundOn = false; // 「おとなし」では、効果音も じどうの声�
 let pickGuided = false;
 let pickTimer = 0;
 const voice = createVoice((playing) => $('speak').setAttribute('aria-pressed', String(playing)));
+const voiceReady = voice.load();
 
 function draw() {
   const size = pad.width;
@@ -225,7 +226,11 @@ $('speak').addEventListener('click', () => {
 function begin(withSound) {
   soundOn = withSound;
   $('start').hidden = true;
-  if (withSound) voice.play('start');
+  // 声の じゅんびが まだなら、できてから 鳴らす。そのあいだに 書きはじめたら 鳴らさない。
+  // iPhone は 押したときに すぐ鳴らさないと 鳴らないので、じゅんびずみなら 待たない。
+  if (!withSound) return;
+  if (!$('speak').hidden) voice.play('start');
+  else voiceReady.then(() => strokes.length || current || voice.play('start')).catch(() => {});
 }
 $('start-sound').addEventListener('click', () => begin(true));
 $('start-silent').addEventListener('click', () => begin(false));
@@ -281,17 +286,18 @@ fetch('data/kanji.json')
     $('message').textContent = 'よみこめませんでした。もういちど ひらいてね';
   });
 
-// 声が 読みこめたときだけ「はじめる」の画面と スピーカーのボタンを 出す。
-voice
-  .load()
+// 「はじめる」の画面は、操作の画面が 一瞬 見えないように、HTML で さいしょから 出しておく。
+// ボタンに あわせると、押す前から 枠線が 出てしまうので、画面そのものに あわせる。
+$('start').focus({ preventScroll: true });
+voiceReady
   .then(() => {
     $('speak').hidden = false;
-    if (strokes.length || current) return;
-    $('start').hidden = false;
-    // ボタンに あわせると、押す前から 枠線が 出てしまうので、画面そのものに あわせる。
-    $('start').focus({ preventScroll: true });
   })
-  .catch(console.error);
+  .catch((error) => {
+    // 声が ないときは「はじめる」の画面も いらない。
+    console.error(error);
+    $('start').hidden = true;
+  });
 
 fetch('licenses/font-ofl.txt')
   .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.status))))
