@@ -112,7 +112,7 @@ button:active::before { top: calc(var(--depth) * -1); bottom: 0; }
 
 #undo, #order-toggle, .start .start-main { --face: var(--yellow); --edge: #d79f00; }
 #clear, #typed-back { --face: var(--pink); --edge: #d9628a; }
-.close, #card-close, .speak { --face: var(--blue); --edge: #115089; color: #fff; }
+.close, #card-close { --face: var(--blue); --edge: #115089; color: #fff; }
 button:disabled, #undo:disabled, #clear:disabled, #typed-back:disabled, #browse-keys .key:disabled { --face: #e6eef6; color: #7c8aa0; box-shadow: none; }
 button:focus-visible { outline: 5px solid #f0a51e; outline-offset: 2px; }
 
@@ -205,11 +205,23 @@ dd { margin: 0; font-size: 34px; font-weight: bold; }
 
 /* はじめの画面と 声 */
 header { display: grid; grid-template-columns: 1fr auto; grid-gap: 8px; align-items: center; }
-.speak { width: 72px; padding: 10px; }
-.speak svg { display: block; width: 100%; }
-.speak .body { fill: currentColor; }
-.speak .wave { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.speak[aria-pressed="true"] { --face: var(--red); --edge: #96231b; }
+/* ポチマロの顔の形の ボタン。立体のふちは、四角ではなく 絵の形に そわせる */
+.speak, .speak:active:not(:disabled) { width: 104px; padding: 0; background: none; box-shadow: none; }
+.speak svg { display: block; width: 100%; overflow: visible; }
+.speak .head { filter: drop-shadow(0 var(--depth) 0 #b9640f) drop-shadow(0 3px 3px rgba(34, 48, 74, 0.2)); }
+.speak:active .head { filter: drop-shadow(0 1px 2px rgba(34, 48, 74, 0.25)); }
+.speak .fur { fill: #f7a136; }
+.speak .cream { fill: #fff3dd; }
+.speak .blush { fill: #f9a08f; }
+.speak .dark { fill: #4b2414; }
+.speak .shine { fill: #fff; }
+.speak .mouth { fill: #d9443c; }
+.speak .tongue { fill: #ff9a94; }
+.speak .line, .speak .wave { fill: none; stroke: #4b2414; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.speak .wave { stroke: var(--blue); stroke-width: 5; }
+.speak .talk, .speak[aria-pressed="true"] .quiet { display: none; }
+.speak[aria-pressed="true"] .talk { display: inline; }
+.speak[aria-pressed="true"] .wave { stroke: var(--red); }
 .start {
   position: fixed;
   z-index: 2;
@@ -380,7 +392,7 @@ h2 { margin: 0; padding: 6px 24px; font-size: 32px; background: var(--yellow); b
 }
 
 @media (orientation: portrait) and (max-width: 560px), (orientation: landscape) and (max-height: 480px) {
-  .speak { width: 46px; padding: 6px; }
+  .speak, .speak:active:not(:disabled) { width: 66px; }
   .start { padding: 8px 12px; grid-gap: 10px; }
   .start img { width: min(300px, calc(100vw - 48px), calc(var(--app-height) - 150px)); }
   .start button { min-width: 220px; }
